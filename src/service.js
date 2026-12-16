@@ -4,8 +4,8 @@ import { makeBase } from './base.js';
 import { CheckoutError, parseCheckout, payCheckout, quoteCheckout, usd } from './checkout.js';
 
 const JOB_ID = /^job_[0-9a-f]{32}$/;
-/** The maker earns into its own wallet, derived from the customer's key so there is one secret to keep. */
-export const makerKey = (key) => keccak256(concatHex([key, toHex('checkout-agent/maker')]));
+/** The maker earns into its own wallet: MAKER_PRIVATE_KEY if set, otherwise one derived from the customer's key. */
+export const makerKey = (env) => env.MAKER_PRIVATE_KEY || keccak256(concatHex([env.BUYER_PRIVATE_KEY, toHex('checkout-agent/maker')]));
 
 export function makeService(env, ledger, fetcher = fetch, origin = '') {
   const perCheckout = BigInt(env.MAX_PER_CHECKOUT);
@@ -15,7 +15,7 @@ export function makeService(env, ledger, fetcher = fetch, origin = '') {
     if (!env.BUYER_PRIVATE_KEY) throw new CheckoutError('no_wallet', 'The agent has no wallet yet.', 503);
     return privateKeyToAccount(env.BUYER_PRIVATE_KEY);
   };
-  const maker = () => { account(); return privateKeyToAccount(makerKey(env.BUYER_PRIVATE_KEY)).address; };
+  const maker = () => { account(); return privateKeyToAccount(makerKey(env)).address; };
   const viewJob = (j) => ({ id: j.id, brief: j.brief, status: j.status, amount: String(j.price), display: usd(j.price), payTo: maker(), transaction: j.tx, stage: j.stage, idea: j.idea, art: j.art ? `/art/${j.id}.jpg` : null, purchase: j.purchase, model: j.model ? `/model/${j.id}.glb` : null, design: j.design });
   async function lookForPayment(job) {
     const to = Math.min(await base.block(), job.cursor + 8_999);

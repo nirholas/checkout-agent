@@ -14,7 +14,7 @@ export class Ledger extends DurableObject {
   }
   async alarm() {
     const origin = await this.ctx.storage.get('origin');
-    await Promise.all(this.book.working().map((id) => produce({ book: this.book, env: this.env, id, origin, makerKey: makerKey(this.env.BUYER_PRIVATE_KEY) })));
+    await Promise.all(this.book.working().map((id) => produce({ book: this.book, env: this.env, id, origin, makerKey: makerKey(this.env) })));
   }
 }
 for (const name of ['spent', 'reserve', 'finish', 'release', 'openJob', 'job', 'due', 'scanned', 'paid', 'getFile']) {

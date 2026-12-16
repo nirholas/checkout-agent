@@ -10,7 +10,7 @@ import { SELLER, findModel, produce } from '../src/studio.js';
 import { USDC } from '../src/checkout.js';
 
 const KEY = generatePrivateKey();
-const MAKER = privateKeyToAccount(makerKey(KEY)).address;
+const MAKER = privateKeyToAccount(makerKey({ BUYER_PRIVATE_KEY: KEY })).address;
 const GLB = new Uint8Array(1_500_000).fill(7); GLB.set([0x67, 0x6c, 0x54, 0x46]);
 const ART = Buffer.alloc(2_000, 1).toString('base64');
 const IDEA = { title: 'Coin Bot', object: 'A small ceramic robot holding a gold coin.', note: 'A cheerful one!' };
@@ -41,7 +41,7 @@ function setup({ seller = 'ok', terms = {}, logs = [] } = {}) {
     return Response.json({ result: chain.logs.filter((l) => l.block >= Number(fromBlock) && l.block <= Number(toBlock)).map((l) => ({ data: `0x${l.amount.toString(16)}`, transactionHash: l.tx, logIndex: '0x1' })) });
   };
   const env = { MAX_PER_CHECKOUT: '1000000', MAX_TOTAL: '5000000', JOB_PRICE: '500000', BUYER_PRIVATE_KEY: KEY, AI: ai };
-  const run = (id) => produce({ book, env, id, origin: ORIGIN, makerKey: makerKey(KEY), fetcher });
+  const run = (id) => produce({ book, env, id, origin: ORIGIN, makerKey: makerKey(env), fetcher });
   book.start = async (id) => { if (book.claim(id)) await run(id); };
   return { book, chain, asked, ai, paid, run, service: makeService(env, book, fetcher, ORIGIN), ready: (id) => book.sql.exec('UPDATE jobs SET touched = 0 WHERE id = ?', id) };
 }
@@ -99,6 +99,7 @@ test('designs are limited to safe values', async () => {
   assert.ok(d.title.length <= 28 && !/[‮\u0000]/.test(d.title)); assert.deepEqual([d.metal, d.accent, d.tiers, d.engraving.length], ['gold', '#3a6ff7', 3, 60]);
   assert.equal((await designTrophy({ run: async () => ({ response: DESIGN }) }, 'x')).title, 'Wrist Payout');
 });
+test('the maker can have its own key', () => { assert.equal(makerKey({ BUYER_PRIVATE_KEY: KEY, MAKER_PRIVATE_KEY: '0x01' }), '0x01'); });
 test('bad requests are refused', async () => {
   const s = setup(); for (const b of ['', 'ab', 'x'.repeat(201), null]) await assert.rejects(s.service.hire(b), { code: 'brief' }); for (const i of ['', 'job_x', '../x', undefined]) await assert.rejects(s.service.job(i), { code: 'no_job' });
 });

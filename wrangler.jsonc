@@ -10,5 +10,5 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ledger"] }],
   // Atomic USDC, 6 decimals: $1.00 per checkout, $5.00 for the whole demo, $0.50 plus a few cents per job.
   "vars": { "MAX_PER_CHECKOUT": "1000000", "MAX_TOTAL": "5000000", "JOB_PRICE": "500000" }
-  // Secrets: BUYER_PRIVATE_KEY, INVITE_CODE
+  // Secrets: BUYER_PRIVATE_KEY, INVITE_CODE, and optionally MAKER_PRIVATE_KEY
 }

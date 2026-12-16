@@ -33,7 +33,7 @@ You can paste either the `x402_url` or the normal `https://payments.coinbase.com
 
 The maker only pays that one seller, at one fixed wallet, at most $0.15, once per job. Change `SELLER` in `src/studio.js` to use another. If the seller fails, the customer gets a custom 3D trophy instead, built in the browser.
 
-The maker's wallet is derived from `BUYER_PRIVATE_KEY`, so that one key controls both wallets. To withdraw what the maker earned, use `makerKey()` in `src/service.js`. A payment for the wrong amount does not start a job and is not refunded automatically.
+The maker has its own wallet. Set `MAKER_PRIVATE_KEY` to choose it, or leave it out to derive one from `BUYER_PRIVATE_KEY` (see `makerKey()` in `src/service.js`). A payment for the wrong amount does not start a job and is not refunded automatically.
 
 ## Status
 
