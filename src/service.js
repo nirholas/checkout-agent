@@ -65,7 +65,7 @@ export function makeService(env, ledger, fetcher = fetch, origin = '') {
     async wallet() {
       const { address } = account();
       const spent = await ledger.spent();
-      const balance = await base.balance(address).then(usd, () => null);
+      const balance = await base.balance(address).then((n) => usd(n - (n % 10_000n)), () => null);
       return { address, balance, budgetLeft: usd(Math.max(0, total - spent)), perCheckout: usd(perCheckout) };
     },
     async hire(brief) {
