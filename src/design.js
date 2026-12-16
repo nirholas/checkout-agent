@@ -18,7 +18,7 @@ export function cleanDesign(d) {
     metal: METALS.includes(d.metal) ? d.metal : 'gold',
     accent: /^#[0-9a-f]{6}$/i.test(d.accent ?? '') ? d.accent.toLowerCase() : '#3a6ff7',
     tiers: Math.min(3, Math.max(1, Math.round(Number(d.tiers)) || 2)),
-    note: line(d.note, 160),
+    note: line(d.note, 160).replace(/([\p{L}\p{N}])$/u, '$1.'),
   };
 }
 

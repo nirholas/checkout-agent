@@ -141,7 +141,7 @@ async function finish(job) {
   $('customer').querySelector('q').textContent = 'I love it.'; play(bodies.customer, 'celebrate');
   const profit = Number(order.sale) - Number(order.cost);
   $('doneTitle').textContent = profit > 0 ? `${money(profit)} profit` : 'Order complete';
-  $('doneText').textContent = `${job.design.note} Two real payments, and you only approved them.`;
+  $('doneText').textContent = `${job.design.note} Two real payments, both approved by you.`;
   $('file').onclick = () => downloadTrophy(job.design);
   show('done'); say('');
 }
