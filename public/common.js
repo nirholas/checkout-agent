@@ -19,6 +19,6 @@ export async function copy(text, button) {
   setTimeout(() => { button.textContent = label; }, 1800);
 }
 const here = location.pathname.replace(/\/$/, '') || '/';
-document.body.insertAdjacentHTML('afterbegin', '<nav class="tabs" aria-label="Demos">' + [['/', 'Get paid'], ['/hire', 'Hire']]
+document.body.insertAdjacentHTML('afterbegin', '<nav class="tabs" aria-label="Demos">' + [['/', 'Get paid'], ['/hire', 'Hire'], ['/company', 'Company']]
   .map(([href, name]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${name}</a>`).join('') + '</nav>');
 for (const a of document.querySelectorAll('.tabs a')) a.hash = location.hash;
