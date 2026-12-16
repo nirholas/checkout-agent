@@ -33,7 +33,7 @@ const TOPPER = {
     g.add(mesh(new RoundedBoxGeometry(0.84, 0.98, 0.26, 8, 0.12), metal, 0, 0.82));
     g.add(mesh(new RoundedBoxGeometry(0.7, 0.84, 0.06, 8, 0.03), dark, 0, 0.82, 0.12));
     g.add(mesh(new THREE.TorusGeometry(0.2, 0.045, 16, 64), accent, 0, 0.82, 0.16));
-    g.add(mesh(extrude([[-0.1, 0], [-0.03, -0.07], [0.11, 0.08], [0.07, 0.12], [-0.03, 0.01], [-0.06, 0.04]], 0.01), accent, 0, 0.82, 0.18));
+    for (const [w, x, y, turn] of [[0.1, -0.055, 0.79, -0.8], [0.19, 0.035, 0.82, 0.85]]) { const tick = mesh(new RoundedBoxGeometry(w, 0.035, 0.03, 3, 0.012), accent, x, y, 0.165); tick.rotation.z = turn; g.add(tick); }
     const crown = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 32), metal, 0.45, 0.98); crown.rotation.z = Math.PI / 2; g.add(crown);
     for (const s of [-1, 1]) { const b = mesh(new RoundedBoxGeometry(0.62, 0.42, 0.1, 6, 0.05), accent, 0, 0.82 + s * 0.6, -0.08); b.rotation.x = s * -0.45; g.add(b); }
   },

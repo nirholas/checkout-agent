@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hire an agent</title>
 <meta name="description" content="Send a payout in USDC on Base and a 3D agent starts work.">
-<script type="module" src="https://three.ws/agent-3d/1.5/agent-3d.js"></script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
-  <div class="stage" id="stage"><agent-3d id="agent" body="https://three.ws/avatars/xbot.glb" mode="inline" kiosk aria-label="3D agent"></agent-3d></div>
+  <div class="stage" id="stage"></div>
   <section>
     <form id="ask">
       <h1>Hire an agent</h1>
@@ -37,9 +36,17 @@
 </main>
 <script type="module">
 import { $, api, basescan, copy, needInvite, play, say, wait } from '/common.js';
-const agent = $('agent');
+let agent;
 const show = (id) => { for (const s of ['ask', 'pay', 'done']) $(s).hidden = s !== id; };
-agent.addEventListener('agent:ready', () => play(agent, 'wave'), { once: true });
+// The agent's body loads only while there is a job to do. A finished job shows just the trophy.
+function showAgent() {
+  if (agent) return;
+  agent = document.createElement('agent-3d');
+  for (const [k, v] of Object.entries({ body: 'https://three.ws/avatars/xbot.glb', mode: 'inline', kiosk: '', 'aria-label': '3D agent' })) agent.setAttribute(k, v);
+  agent.addEventListener('agent:ready', () => { agent.ready3d = true; play(agent, 'wave'); }, { once: true });
+  $('stage').append(agent);
+  import('https://three.ws/agent-3d/1.5/agent-3d.js').catch(() => {});
+}
 
 async function follow(id) {
   let working = false;
@@ -50,6 +57,7 @@ async function follow(id) {
       say(err.message, true); await wait(5000); continue;
     }
     if (job.status === 'delivered') return deliver(job);
+    showAgent();
     if (job.status === 'waiting') {
       $('amount').textContent = job.display; $('to').textContent = job.payTo;
       $('copyTo').onclick = () => copy(job.payTo, $('copyTo'));
@@ -65,7 +73,10 @@ async function follow(id) {
 async function deliver(job) {
   say('Finishing the trophy…');
   const { showTrophy, downloadTrophy } = await import('/trophy.js');
-  showTrophy($('stage'), job.design);
+  const view = document.createElement('div'); view.style.cssText = 'position:absolute;inset:0';
+  // Removing a body that is still loading makes it throw, so that one is only hidden.
+  if (agent?.ready3d) agent.remove(); else if (agent) agent.style.display = 'none';
+  $('stage').append(view); showTrophy(view, job.design);
   $('title').textContent = job.design.title; $('note').textContent = job.design.note; document.title = job.design.title;
   $('file').onclick = () => downloadTrophy(job.design);
   $('share').onclick = () => copy(location.origin + '/hire?job=' + job.id, $('share'));
@@ -80,7 +91,7 @@ $('ask').onsubmit = async (e) => {
   button.disabled = false;
 };
 const id = new URLSearchParams(location.search).get('job');
-if (id) { show(''); say('Loading…'); follow(id); } else needInvite($('ask').querySelector('button'));
+if (id) { show(''); say('Loading…'); follow(id); } else { showAgent(); needInvite($('ask').querySelector('button')); }
 </script>
 </body>
 </html>
