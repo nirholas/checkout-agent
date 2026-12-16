@@ -67,6 +67,8 @@ npx wrangler secret put INVITE_CODE
 npm run deploy
 ```
 
+To use a domain held in another Cloudflare account, edit `edge/wrangler.jsonc` and run `npx wrangler deploy -c edge/wrangler.jsonc` with that account. Set `PUBLIC_URL` in `wrangler.jsonc` to your own address.
+
 Anyone with the invite code can spend up to your limits, so use a long random one and share it carefully. Change the limits in `wrangler.jsonc` (1000000 is $1.00).
 
 ## Use it from an assistant

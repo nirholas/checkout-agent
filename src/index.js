@@ -25,7 +25,7 @@ export default {
       if (pathname.startsWith('/mcp/')) {
         if (!(await sameSecret(pathname.slice(5), env.INVITE_CODE))) return json({ error: 'Not found' }, 404);
         if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
-        const out = await handleRpc(service(), await readJson(request), origin);
+        const out = await handleRpc(service(), await readJson(request), env.PUBLIC_URL || origin);
         return out ? json(out) : new Response(null, { status: 202 });
       }
       const file = /^\/(art|model)\/(job_[0-9a-f]{32})\.(jpg|glb)$/.exec(pathname);
